@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NGL Tool" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23059669%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2258%22>⚡</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23059669%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2258%22>⚡</text></svg>" />
+  <title>⚡ NGL Cloud Remote — Bật/Tắt 1 Chạm</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #13223b 0%, #0b1120 65%);
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 28px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid #1f2937;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .icon-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0b1120;
+      border: 1px solid #334155;
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .dot.on { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .dot.off { background: #475569; }
+    .dot.busy { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: pulse 1.1s infinite; }
+    .dot.err { background: #ef4444; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .sub-status {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.35s ease;
+    }
+    .progress-msg {
+      font-size: 12.5px;
+      color: #93c5fd;
+      text-align: center;
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-start {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.28);
+    }
+    .btn-stop {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.22);
+    }
+    .btn-sm {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .btn-dark {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .setup-toggle {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .setup-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-top: 2px;
+    }
+    .steps {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 12.2px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .steps b { color: #34d399; }
+    .steps code {
+      background: #1e293b;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #fde68a;
+      font-size: 11.5px;
+    }
+    label.lbl {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: #f8fafc;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #10b981; }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .chk-row input { margin-top: 2px; accent-color: #10b981; }
+    .toast {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .toast.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #6ee7b7; }
+    .toast.err { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; }
+    .toast.info { display: block; background: rgba(59, 130, 246, 0.16); border: 1px solid #3b82f6; color: #93c5fd; }
+    .foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.45;
+      padding: 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hdr">
+        <div class="title">⚡ NGL Cloud Remote</div>
+        <button id="btn-refresh" type="button" class="icon-btn" title="Kiểm tra lại trạng thái Cloud">🔄 Cập nhật</button>
+      </div>
+
+      <div class="status-box">
+        <div class="status-left">
+          <span id="st-dot" class="dot"></span>
+          <div>
+            <div id="st-title">Đang kiểm tra Cloud...</div>
+            <div id="st-sub" class="sub-status">GitHub Codespace • 2 vCPU / 8 GB RAM</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="prog-wrap" class="progress-wrap">
+        <div class="progress-bar"><div id="prog-fill" class="progress-fill"></div></div>
+        <div id="prog-msg" class="progress-msg">Đang khởi động máy chủ...</div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+
+      <button id="btn-start" type="button" class="btn btn-start">
+        🚀 BẬT &amp; MỞ TOOL NGAY
+      </button>
+
+      <button id="btn-stop" type="button" class="btn btn-stop">
+        💤 TẮT CLOUD NGAY (Tiết kiệm giờ)
+      </button>
+
+      <div class="grid-2">
+        <a id="lnk-direct" href="https://reimagined-palm-tree-p76rx7j74475h6v6q-7860.app.github.dev/" class="btn btn-sm btn-dark">
+          🌐 Mở thẳng Tool
+        </a>
+        <a href="https://github.com/codespaces" target="_blank" rel="noopener" class="btn btn-sm btn-dark">
+          ⚙️ Quản lý GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 14px 16px;">
+      <button id="btn-toggle-setup" type="button" class="setup-toggle">
+        <span id="setup-label">🔑 Cài Token 1 lần (20 giây) để bật/tắt 1 chạm</span>
+        <span id="setup-arrow">▾</span>
+      </button>
+
+      <div id="setup-body" class="setup-body">
+        <div class="steps">
+          <div><b>1.</b> Bấm nút tạo Token bên dưới → chọn <b>Only select repositories</b> → chọn <code>ngl-spark-runner</code></div>
+          <div><b>2.</b> Mở mục <b>Repository permissions</b> → tìm <code>Codespaces</code> → chọn <b>Read and write</b></div>
+          <div><b>3.</b> Bấm <b>Generate token</b> → Copy mã <code>github_pat_...</code> dán vào ô dưới rồi bấm <b>Lưu</b>!</div>
+        </div>
+
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="btn btn-sm btn-dark" style="border-color:#3b82f6;color:#93c5fd;">
+          🔑 Mở trang tạo Token GitHub
+        </a>
+
+        <div>
+          <label class="lbl" for="inp-token">GitHub Token (chỉ lưu riêng trên máy này, không gửi đi đâu khác)</label>
+          <input id="inp-token" type="password" placeholder="Dán github_pat_... vào đây" autocomplete="off" />
+        </div>
+
+        <label class="chk-row">
+          <input id="chk-sync-dash" type="checkbox" checked />
+          <span>Tự truyền Token sang nút <b>💤 Tắt Cloud</b> bên trong Tool (không cần dán lại lần 2)</span>
+        </label>
+
+        <label class="chk-row">
+          <input id="chk-auto-open" type="checkbox" />
+          <span>Tự động bật &amp; vào thẳng Tool ngay khi mở icon này (thêm <code>?stay=1</code> nếu muốn dừng ở trang Remote)</span>
+        </label>
+
+        <details style="font-size:12px;color:#94a3b8;">
+          <summary style="cursor:pointer;margin-bottom:6px;">Nâng cao: Đổi tên Codespace / Link Tool</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+            <div>
+              <label class="lbl" for="inp-cs-name">Tên Codespace</label>
+              <input id="inp-cs-name" type="text" style="font-size:13px;padding:8px 10px;" />
+            </div>
+            <div>
+              <label class="lbl" for="inp-dash-url">Link Dashboard (cổng 7860)</label>
+              <input id="inp-dash-url" type="text" style="font-size:13px;padding:8px 10px;" />
+            </div>
+          </div>
+        </details>
+
+        <div class="grid-2">
+          <button id="btn-save-cfg" type="button" class="btn btn-sm btn-start" style="box-shadow:none;">
+            💾 Lưu cài đặt
+          </button>
+          <button id="btn-clear-tok" type="button" class="btn btn-sm btn-dark" style="color:#fca5a5;">
+            🗑️ Xóa Token
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      💡 Mẹo dùng như App: Trên iPhone bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> (Android: <b>⋮ → Thêm vào màn hình chính</b>). Token chỉ lưu cục bộ trong trình duyệt của bạn.
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CS = 'reimagined-palm-tree-p76rx7j74475h6v6q';
+    const DEFAULT_URL = 'https://reimagined-palm-tree-p76rx7j74475h6v6q-7860.app.github.dev/';
+
+    const LS_TOKEN = 'ngl_cs_pat_v1';
+    const LS_CS = 'ngl_cs_name_v1';
+    const LS_URL = 'ngl_cs_url_v1';
+    const LS_SYNC = 'ngl_cs_sync_v1';
+    const LS_AUTO = 'ngl_cs_auto_v1';
+
+    const stDot = document.getElementById('st-dot');
+    const stTitle = document.getElementById('st-title');
+    const stSub = document.getElementById('st-sub');
+    const progWrap = document.getElementById('prog-wrap');
+    const progFill = document.getElementById('prog-fill');
+    const progMsg = document.getElementById('prog-msg');
+    const toastEl = document.getElementById('toast');
+    const btnStart = document.getElementById('btn-start');
+    const btnStop = document.getElementById('btn-stop');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const lnkDirect = document.getElementById('lnk-direct');
+
+    const setupBody = document.getElementById('setup-body');
+    const setupLabel = document.getElementById('setup-label');
+    const setupArrow = document.getElementById('setup-arrow');
+    const inpToken = document.getElementById('inp-token');
+    const inpCsName = document.getElementById('inp-cs-name');
+    const inpDashUrl = document.getElementById('inp-dash-url');
+    const chkSyncDash = document.getElementById('chk-sync-dash');
+    const chkAutoOpen = document.getElementById('chk-auto-open');
+
+    let busy = false;
+
+    function getCfg() {
+      const token = (localStorage.getItem(LS_TOKEN) || '').trim();
+      const csName = (localStorage.getItem(LS_CS) || DEFAULT_CS).trim();
+      const dashUrl = (localStorage.getItem(LS_URL) || DEFAULT_URL).trim();
+      const syncDash = localStorage.getItem(LS_SYNC) !== '0';
+      const autoOpen = localStorage.getItem(LS_AUTO) === '1';
+      return { token, csName, dashUrl, syncDash, autoOpen };
+    }
+
+    function showToast(msg, type = 'info') {
+      if (!msg) {
+        toastEl.className = 'toast';
+        toastEl.textContent = '';
+        return;
+      }
+      toastEl.className = 'toast ' + type;
+      toastEl.textContent = msg;
+    }
+
+    function setProgress(pct, msg) {
+      if (pct === null) {
+        progWrap.style.display = 'none';
+        return;
+      }
+      progWrap.style.display = 'flex';
+      progFill.style.width = Math.max(4, Math.min(100, pct)) + '%';
+      progMsg.textContent = msg || '';
+    }
+
+    function setStatus(kind, title, sub) {
+      stDot.className = 'dot ' + kind;
+      stTitle.textContent = title;
+      if (sub !== undefined) stSub.textContent = sub;
+    }
+
+    function setSetupOpen(open) {
+      setupBody.style.display = open ? 'flex' : 'none';
+      setupArrow.textContent = open ? '▴' : '▾';
+    }
+
+    function syncFormFromCfg() {
+      const c = getCfg();
+      inpToken.value = c.token ? '••••••••••••••••' : '';
+      inpCsName.value = c.csName;
+      inpDashUrl.value = c.dashUrl;
+      chkSyncDash.checked = c.syncDash;
+      chkAutoOpen.checked = c.autoOpen;
+      lnkDirect.href = c.dashUrl;
+      if (c.token) {
+        setupLabel.textContent = '✅ Đã lưu Token 1 chạm (Bấm để chỉnh sửa)';
+        setSetupOpen(false);
+      } else {
+        setupLabel.textContent = '🔑 Cài Token 1 lần (20 giây) để bật/tắt 1 chạm';
+        setSetupOpen(true);
+      }
+    }
+
+    async function ghApi(path, method = 'GET') {
+      const { token } = getCfg();
+      if (!token) throw new Error('NO_TOKEN');
+      const res = await fetch('https://api.github.com' + path, {
+        method,
+        headers: {
+          Authorization: 'Bearer ' + token,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        }
+      });
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+      if (!res.ok) {
+        const msg = data.message || ('HTTP ' + res.status);
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function checkStatus(silent = false) {
+      const { token, csName } = getCfg();
+      if (!token) {
+        setStatus('off', 'Chưa cài Token 1 chạm', 'Dán GitHub Token 1 lần ở khung bên dưới để bật/tắt tự động');
+        return null;
+      }
+      if (!silent) setStatus('busy', 'Đang kiểm tra trạng thái Cloud...', csName);
+      try {
+        const info = await ghApi('/user/codespaces/' + encodeURIComponent(csName), 'GET');
+        const st = info.state || 'Unknown';
+        const idle = info.idle_timeout_minutes ? ` • Tự ngủ sau ${info.idle_timeout_minutes}p` : '';
+        if (st === 'Available') {
+          setStatus('on', '🟢 Cloud ĐANG BẬT', `Sẵn sàng vào Tool ngay${idle}`);
+        } else if (st === 'Shutdown' || st === 'Stopped') {
+          setStatus('off', '⚫ Cloud ĐANG TẮT (Ngủ)', `Không tốn giờ miễn phí${idle}`);
+        } else if (st === 'Starting' || st === 'Rebuilding' || st === 'Queued' || st === 'Provisioning') {
+          setStatus('busy', '🟡 Cloud ĐANG BẬT...', `Trạng thái: ${st}`);
+        } else if (st === 'ShuttingDown') {
+          setStatus('busy', '🟡 Cloud đang tắt dần...', 'Sẽ ngừng tính giờ sau vài giây');
+        } else {
+          setStatus('busy', `Trạng thái: ${st}`, csName);
+        }
+        return st;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          setStatus('err', '⚠️ Token sai hoặc thiếu quyền', 'Cần quyền Codespaces: Read and write trên ngl-spark-runner');
+          setSetupOpen(true);
+        } else {
+          setStatus('err', '⚠️ Không kiểm tra được', err.message || 'Lỗi mạng');
+        }
+        return null;
+      }
+    }
+
+    function openDashboardNow() {
+      const { token, dashUrl, syncDash } = getCfg();
+      const target = syncDash && token
+        ? dashUrl.replace(/#.*$/, '') + '#cs_tok=' + encodeURIComponent(token)
+        : dashUrl;
+      location.href = target;
+    }
+
+    async function handleStartAndOpen() {
+      if (busy) return;
+      const { token, csName } = getCfg();
+      if (!token) {
+        setSetupOpen(true);
+        showToast('⚠️ Hãy dán GitHub Token 1 lần ở khung dưới (mất 20 giây) để bật Cloud tự động!', 'err');
+        inpToken.focus();
+        return;
+      }
+
+      busy = true;
+      btnStart.disabled = true;
+      btnStop.disabled = true;
+      showToast('');
+
+      try {
+        setProgress(12, 'Đang kiểm tra trạng thái Cloud...');
+        const st = await checkStatus(true);
+
+        if (st === 'Available') {
+          setProgress(100, '🟢 Cloud đang bật sẵn — đang mở Tool ngay!');
+          setTimeout(openDashboardNow, 250);
+          return;
+        }
+
+        setStatus('busy', '🟡 Đang đánh thức Cloud...', 'Không cần mở VS Code — chờ 10–25 giây');
+        setProgress(25, 'Đã gửi lệnh BẬT Cloud...');
+
+        if (st !== 'Starting' && st !== 'Provisioning' && st !== 'Queued') {
+          await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/start', 'POST');
+        }
+
+        const startedAt = Date.now();
+        let ready = false;
+        while (Date.now() - startedAt < 120000) {
+          await new Promise((r) => setTimeout(r, 2500));
+          const elapsed = Math.round((Date.now() - startedAt) / 1000);
+          const cur = await checkStatus(true);
+          const pct = Math.min(86, 30 + elapsed * 2);
+          setProgress(pct, `Đang khởi động máy chủ Cloud... (${elapsed}s)`);
+          if (cur === 'Available') {
+            ready = true;
+            break;
+          }
+        }
+
+        if (!ready) {
+          throw new Error('Máy chủ khởi động lâu hơn bình thường — bấm thử lại nhé!');
+        }
+
+        setStatus('on', '🟢 Cloud đã bật — đang khởi động Tool...', 'Chờ 4 giây để cổng 7860 mở xong');
+        for (let s = 4; s >= 1; s--) {
+          setProgress(90 + (5 - s) * 2, `Đang vào bảng điều khiển sau ${s}s...`);
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+
+        setProgress(100, '🚀 Đang chuyển vào NGL Spark Dashboard...');
+        openDashboardNow();
+      } catch (err) {
+        setProgress(null);
+        showToast('❌ Không bật được Cloud: ' + (err.message || 'Lỗi mạng'), 'err');
+        busy = false;
+        btnStart.disabled = false;
+        btnStop.disabled = false;
+      }
+    }
+
+    async function handleStopCloud() {
+      if (busy) return;
+      const { token, csName } = getCfg();
+      if (!token) {
+        setSetupOpen(true);
+        showToast('⚠️ Hãy dán GitHub Token 1 lần ở khung dưới để tắt Cloud 1 chạm!', 'err');
+        inpToken.focus();
+        return;
+      }
+
+      busy = true;
+      btnStart.disabled = true;
+      btnStop.disabled = true;
+      showToast('');
+      setStatus('busy', '🟡 Đang gửi lệnh TẮT Cloud...', 'Sẽ ngừng tính giờ miễn phí ngay');
+
+      try {
+        await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/stop', 'POST');
+        setStatus('off', '⚫ ĐÃ TẮT CLOUD THÀNH CÔNG!', 'Đã dừng tính giờ miễn phí (60h/tháng)');
+        showToast('✅ Đã tắt Cloud! Lần sau chỉ cần bấm [🚀 BẬT & MỞ TOOL NGAY].', 'ok');
+      } catch (err) {
+        showToast('❌ Không tắt được: ' + (err.message || 'Lỗi mạng'), 'err');
+        await checkStatus(true);
+      } finally {
+        busy = false;
+        btnStart.disabled = false;
+        btnStop.disabled = false;
+      }
+    }
+
+    document.getElementById('btn-toggle-setup').addEventListener('click', () => {
+      setSetupOpen(setupBody.style.display === 'none');
+    });
+
+    document.getElementById('btn-save-cfg').addEventListener('click', async () => {
+      const rawTok = inpToken.value.trim();
+      if (rawTok && !rawTok.startsWith('••••')) {
+        localStorage.setItem(LS_TOKEN, rawTok);
+      }
+      const cs = inpCsName.value.trim() || DEFAULT_CS;
+      const url = inpDashUrl.value.trim() || DEFAULT_URL;
+      localStorage.setItem(LS_CS, cs);
+      localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_SYNC, chkSyncDash.checked ? '1' : '0');
+      localStorage.setItem(LS_AUTO, chkAutoOpen.checked ? '1' : '0');
+      syncFormFromCfg();
+      showToast('✅ Đã lưu cài đặt trên máy này!', 'ok');
+      await checkStatus();
+    });
+
+    document.getElementById('btn-clear-tok').addEventListener('click', () => {
+      localStorage.removeItem(LS_TOKEN);
+      syncFormFromCfg();
+      showToast('🗑️ Đã xóa Token khỏi trình duyệt này.', 'info');
+      checkStatus();
+    });
+
+    btnStart.addEventListener('click', handleStartAndOpen);
+    btnStop.addEventListener('click', handleStopCloud);
+    btnRefresh.addEventListener('click', () => { showToast(''); checkStatus(); });
+
+    syncFormFromCfg();
+    (async () => {
+      const cfg = getCfg();
+      const stay = new URLSearchParams(location.search).get('stay') === '1';
+      await checkStatus();
+      if (cfg.token && cfg.autoOpen && !stay) {
+        handleStartAndOpen();
+      }
+    })();
+  </script>
+</body>
+</html>
