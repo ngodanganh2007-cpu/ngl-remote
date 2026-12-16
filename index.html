@@ -305,18 +305,18 @@
 
       <div id="setup-body" class="setup-body">
         <div class="steps">
-          <div><b>1.</b> Bấm nút tạo Token bên dưới → chọn <b>Only select repositories</b> → chọn <code>ngl-spark-runner</code></div>
-          <div><b>2.</b> Mở mục <b>Repository permissions</b> → tìm <code>Codespaces</code> → chọn <b>Read and write</b></div>
-          <div><b>3.</b> Bấm <b>Generate token</b> → Copy mã <code>github_pat_...</code> dán vào ô dưới rồi bấm <b>Lưu</b>!</div>
+          <div><b>1.</b> Bấm nút tạo <b>Classic Token</b> bên dưới (ô quyền <code>codespace</code> đã được tích sẵn!)</div>
+          <div><b>2.</b> Mục <b>Expiration</b> chọn <code>No expiration</code> → kéo xuống bấm <b>Generate token</b></div>
+          <div><b>3.</b> Copy mã <code>ghp_...</code> dán vào ô dưới rồi bấm <b>Lưu cài đặt</b> (làm đúng 1 lần duy nhất)!</div>
         </div>
 
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="btn btn-sm btn-dark" style="border-color:#3b82f6;color:#93c5fd;">
-          🔑 Mở trang tạo Token GitHub
+        <a href="https://github.com/settings/tokens/new?scopes=codespace&description=ngl-remote-control" target="_blank" rel="noopener" class="btn btn-sm btn-dark" style="border-color:#3b82f6;color:#93c5fd;">
+          🔑 Mở trang tạo Classic Token (tích sẵn codespace)
         </a>
 
         <div>
-          <label class="lbl" for="inp-token">GitHub Token (chỉ lưu riêng trên máy này, không gửi đi đâu khác)</label>
-          <input id="inp-token" type="password" placeholder="Dán github_pat_... vào đây" autocomplete="off" />
+          <label class="lbl" for="inp-token">GitHub Classic Token (<code>ghp_...</code> — chỉ lưu cục bộ trên máy này)</label>
+          <input id="inp-token" type="password" placeholder="Dán ghp_... vào đây" autocomplete="off" />
         </div>
 
         <label class="chk-row">
@@ -496,8 +496,8 @@
         }
         return st;
       } catch (err) {
-        if (err.status === 401 || err.status === 403) {
-          setStatus('err', '⚠️ Token sai hoặc thiếu quyền', 'Cần quyền Codespaces: Read and write trên ngl-spark-runner');
+        if (err.status === 401 || err.status === 403 || err.status === 404) {
+          setStatus('err', '⚠️ Token sai hoặc thiếu quyền', 'Cần Classic Token (ghp_...) có tích quyền codespace');
           setSetupOpen(true);
         } else {
           setStatus('err', '⚠️ Không kiểm tra được', err.message || 'Lỗi mạng');
@@ -564,9 +564,9 @@
           throw new Error('Máy chủ khởi động lâu hơn bình thường — bấm thử lại nhé!');
         }
 
-        setStatus('on', '🟢 Cloud đã bật — đang khởi động Tool...', 'Chờ 4 giây để cổng 7860 mở xong');
-        for (let s = 4; s >= 1; s--) {
-          setProgress(90 + (5 - s) * 2, `Đang vào bảng điều khiển sau ${s}s...`);
+        setStatus('on', '🟢 Cloud đã bật — đang khởi động Tool...', 'Chờ 6 giây để cổng 7860 mở xong');
+        for (let s = 6; s >= 1; s--) {
+          setProgress(88 + (7 - s) * 2, `Đang vào bảng điều khiển sau ${s}s...`);
           await new Promise((r) => setTimeout(r, 1000));
         }
 
@@ -618,6 +618,10 @@
     document.getElementById('btn-save-cfg').addEventListener('click', async () => {
       const rawTok = inpToken.value.trim();
       if (rawTok && !rawTok.startsWith('••••')) {
+        if (rawTok.startsWith('github_pat_')) {
+          showToast('⚠️ Bạn đang dán Fine-Grained Token (github_pat_...) — GitHub chặn lệnh Bật/Tắt! Hãy dùng Classic Token (ghp_...) ở nút xanh phía trên.', 'err');
+          return;
+        }
         localStorage.setItem(LS_TOKEN, rawTok);
       }
       const cs = inpCsName.value.trim() || DEFAULT_CS;
