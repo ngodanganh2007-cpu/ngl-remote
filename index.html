@@ -113,26 +113,78 @@
     .progress-wrap {
       display: none;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #0b1120;
+      border: 1.5px solid rgba(52, 211, 153, 0.5);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.16);
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-msg {
+      font-size: 14px;
+      color: #f8fafc;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .progress-pct {
+      font-size: 15px;
+      font-weight: 800;
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
     .progress-bar {
       width: 100%;
-      height: 8px;
+      height: 18px;
       border-radius: 999px;
       background: #1e293b;
+      border: 1.5px solid #475569;
       overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #059669 0%, #10b981 45%, #34d399 80%, #a7f3d0 100%);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.65);
       transition: width 0.35s ease;
     }
-    .progress-msg {
-      font-size: 12.5px;
-      color: #93c5fd;
-      text-align: center;
-      font-weight: 600;
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.24) 0,
+        rgba(255, 255, 255, 0.24) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      background-size: 28px 28px;
+      animation: prog-stripes 0.9s linear infinite;
+    }
+    .progress-fill.done::after {
+      animation: none;
+      opacity: 0;
+    }
+    @keyframes prog-stripes {
+      from { background-position: 0 0; }
+      to { background-position: 28px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill::after { animation: none; }
     }
     .btn {
       width: 100%;
@@ -286,8 +338,13 @@
       </div>
 
       <div id="prog-wrap" class="progress-wrap">
-        <div class="progress-bar"><div id="prog-fill" class="progress-fill"></div></div>
-        <div id="prog-msg" class="progress-msg">Đang khởi động máy chủ...</div>
+        <div class="progress-top">
+          <div id="prog-msg" class="progress-msg">Đang khởi động máy chủ...</div>
+          <div id="prog-pct" class="progress-pct">0%</div>
+        </div>
+        <div id="prog-bar" class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="prog-fill" class="progress-fill"></div>
+        </div>
       </div>
 
       <div id="toast" class="toast"></div>
@@ -394,8 +451,10 @@
     const stTitle = document.getElementById('st-title');
     const stSub = document.getElementById('st-sub');
     const progWrap = document.getElementById('prog-wrap');
+    const progBar = document.getElementById('prog-bar');
     const progFill = document.getElementById('prog-fill');
     const progMsg = document.getElementById('prog-msg');
+    const progPct = document.getElementById('prog-pct');
     const toastEl = document.getElementById('toast');
     const btnCancelAuto = document.getElementById('btn-cancel-auto');
     const btnStart = document.getElementById('btn-start');
@@ -501,8 +560,12 @@
         progWrap.style.display = 'none';
         return;
       }
+      const val = Math.round(Math.max(4, Math.min(100, pct)));
       progWrap.style.display = 'flex';
-      progFill.style.width = Math.max(4, Math.min(100, pct)) + '%';
+      progFill.style.width = val + '%';
+      progFill.className = val >= 100 ? 'progress-fill done' : 'progress-fill';
+      if (progPct) progPct.textContent = val + '%';
+      if (progBar) progBar.setAttribute('aria-valuenow', String(val));
       progMsg.textContent = msg || '';
     }
 
