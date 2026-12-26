@@ -3,24 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NGL Tool" />
   <meta name="theme-color" content="#0b1120" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23059669%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2258%22>⚡</text></svg>" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23059669%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2258%22>⚡</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23059669%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2256%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2258%22%3E%E2%9A%A1%3C%2Ftext%3E%3C%2Fsvg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>⚡ NGL Cloud Remote — Bật/Tắt 1 Chạm</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       background: radial-gradient(circle at top, #13223b 0%, #0b1120 65%);
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 14px 28px;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
     }
     .wrap {
       width: 100%;
@@ -63,7 +65,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:active:not(:disabled) { transform: scale(0.95); }
+    .icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .status-box {
       display: flex;
       align-items: center;
@@ -80,6 +83,11 @@
       gap: 10px;
       font-size: 14px;
       font-weight: 700;
+      min-width: 0;
+    }
+    .status-left > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .dot {
       width: 11px;
@@ -162,6 +170,11 @@
       background: #1e293b;
       border: 1px solid #334155;
       color: #cbd5e1;
+    }
+    .btn-warn {
+      background: #1e293b;
+      border: 1px solid #f59e0b;
+      color: #fde68a;
     }
     .grid-2 {
       display: grid;
@@ -279,6 +292,10 @@
 
       <div id="toast" class="toast"></div>
 
+      <button id="btn-cancel-auto" type="button" class="btn btn-sm btn-warn" style="display:none;">
+        ✋ Dừng tự mở — Ở lại trang Remote
+      </button>
+
       <button id="btn-start" type="button" class="btn btn-start">
         🚀 BẬT &amp; MỞ TOOL NGAY
       </button>
@@ -310,13 +327,13 @@
           <div><b>3.</b> Copy mã <code>ghp_...</code> dán vào ô dưới rồi bấm <b>Lưu cài đặt</b> (làm đúng 1 lần duy nhất)!</div>
         </div>
 
-        <a href="https://github.com/settings/tokens/new?scopes=codespace&description=ngl-remote-control" target="_blank" rel="noopener" class="btn btn-sm btn-dark" style="border-color:#3b82f6;color:#93c5fd;">
+        <a href="https://github.com/settings/tokens/new?scopes=codespace&amp;description=ngl-remote-control" target="_blank" rel="noopener" class="btn btn-sm btn-dark" style="border-color:#3b82f6;color:#93c5fd;">
           🔑 Mở trang tạo Classic Token (tích sẵn codespace)
         </a>
 
         <div>
           <label class="lbl" for="inp-token">GitHub Classic Token (<code>ghp_...</code> — chỉ lưu cục bộ trên máy này)</label>
-          <input id="inp-token" type="password" placeholder="Dán ghp_... vào đây" autocomplete="off" />
+          <input id="inp-token" type="password" placeholder="Dán ghp_... vào đây" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
 
         <label class="chk-row">
@@ -326,7 +343,7 @@
 
         <label class="chk-row">
           <input id="chk-auto-open" type="checkbox" />
-          <span>Tự động bật &amp; vào thẳng Tool ngay khi mở icon này (thêm <code>?stay=1</code> nếu muốn dừng ở trang Remote)</span>
+          <span>Tự động bật &amp; vào thẳng Tool sau 3 giây khi mở icon (có nút Hủy hoặc thêm <code>?stay=1</code> để ở lại Remote)</span>
         </label>
 
         <details style="font-size:12px;color:#94a3b8;">
@@ -334,11 +351,11 @@
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
             <div>
               <label class="lbl" for="inp-cs-name">Tên Codespace</label>
-              <input id="inp-cs-name" type="text" style="font-size:13px;padding:8px 10px;" />
+              <input id="inp-cs-name" type="text" style="padding:9px 11px;" autocapitalize="off" autocorrect="off" spellcheck="false" />
             </div>
             <div>
               <label class="lbl" for="inp-dash-url">Link Dashboard (cổng 7860)</label>
-              <input id="inp-dash-url" type="text" style="font-size:13px;padding:8px 10px;" />
+              <input id="inp-dash-url" type="text" style="padding:9px 11px;" autocapitalize="off" autocorrect="off" spellcheck="false" />
             </div>
           </div>
         </details>
@@ -369,6 +386,10 @@
     const LS_SYNC = 'ngl_cs_sync_v1';
     const LS_AUTO = 'ngl_cs_auto_v1';
 
+    const STARTING_STATES = ['Starting', 'Rebuilding', 'Queued', 'Provisioning', 'Updating'];
+    const ACTIVE_BUSY_STATES = [...STARTING_STATES, 'Awaiting', 'Moving', 'Exporting'];
+    const TERMINAL_ERR_STATES = ['Failed', 'Unavailable', 'Deleted', 'Archived'];
+
     const stDot = document.getElementById('st-dot');
     const stTitle = document.getElementById('st-title');
     const stSub = document.getElementById('st-sub');
@@ -376,9 +397,12 @@
     const progFill = document.getElementById('prog-fill');
     const progMsg = document.getElementById('prog-msg');
     const toastEl = document.getElementById('toast');
+    const btnCancelAuto = document.getElementById('btn-cancel-auto');
     const btnStart = document.getElementById('btn-start');
     const btnStop = document.getElementById('btn-stop');
     const btnRefresh = document.getElementById('btn-refresh');
+    const btnSaveCfg = document.getElementById('btn-save-cfg');
+    const btnClearTok = document.getElementById('btn-clear-tok');
     const lnkDirect = document.getElementById('lnk-direct');
 
     const setupBody = document.getElementById('setup-body');
@@ -391,14 +415,75 @@
     const chkAutoOpen = document.getElementById('chk-auto-open');
 
     let busy = false;
+    let statusSeq = 0;
+    let lastStatusCheckAt = 0;
+    let autoOpenTimer = null;
+    let lastSyncedCsName = DEFAULT_CS;
+
+    function storageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function storageSet(key, val) {
+      try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+    }
+
+    function storageRemove(key) {
+      try { localStorage.removeItem(key); return true; } catch (e) { return false; }
+    }
+
+    function defaultUrlForCs(csName) {
+      return `https://${csName}-7860.app.github.dev/`;
+    }
+
+    function normalizeDashUrl(raw) {
+      const s0 = String(raw || '').trim();
+      if (!s0) return DEFAULT_URL;
+      const s = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s0) ? s0 : 'https://' + s0;
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'https:') return null;
+        return u.href;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isValidTokenFormat(tok) {
+      return typeof tok === 'string' && tok.length > 0 && /^[\x21-\x7E]+$/.test(tok);
+    }
+
+    function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
 
     function getCfg() {
-      const token = (localStorage.getItem(LS_TOKEN) || '').trim();
-      const csName = (localStorage.getItem(LS_CS) || DEFAULT_CS).trim();
-      const dashUrl = (localStorage.getItem(LS_URL) || DEFAULT_URL).trim();
-      const syncDash = localStorage.getItem(LS_SYNC) !== '0';
-      const autoOpen = localStorage.getItem(LS_AUTO) === '1';
+      const token = (storageGet(LS_TOKEN) || '').trim();
+      const csName = (storageGet(LS_CS) || DEFAULT_CS).trim();
+      const dashUrl = (storageGet(LS_URL) || DEFAULT_URL).trim();
+      const syncDash = storageGet(LS_SYNC) !== '0';
+      const autoOpen = storageGet(LS_AUTO) === '1';
       return { token, csName, dashUrl, syncDash, autoOpen };
+    }
+
+    function setBusy(flag) {
+      busy = flag;
+      btnStart.disabled = flag;
+      btnStop.disabled = flag;
+      btnRefresh.disabled = flag;
+      btnSaveCfg.disabled = flag;
+      btnClearTok.disabled = flag;
+    }
+
+    function cancelAutoOpen(showNotice = false) {
+      if (autoOpenTimer !== null) {
+        clearInterval(autoOpenTimer);
+        autoOpenTimer = null;
+      }
+      btnCancelAuto.style.display = 'none';
+      if (showNotice) {
+        showToast('✋ Đã hủy tự mở — bạn đang ở lại trang Remote.', 'info');
+      }
     }
 
     function showToast(msg, type = 'info') {
@@ -434,12 +519,14 @@
 
     function syncFormFromCfg() {
       const c = getCfg();
-      inpToken.value = c.token ? '••••••••••••••••' : '';
+      inpToken.value = '';
+      inpToken.placeholder = c.token ? 'Đã lưu Token (để trống nếu giữ nguyên)' : 'Dán ghp_... vào đây';
       inpCsName.value = c.csName;
+      lastSyncedCsName = c.csName;
       inpDashUrl.value = c.dashUrl;
       chkSyncDash.checked = c.syncDash;
       chkAutoOpen.checked = c.autoOpen;
-      lnkDirect.href = c.dashUrl;
+      lnkDirect.href = normalizeDashUrl(c.dashUrl) || DEFAULT_URL;
       if (c.token) {
         setupLabel.textContent = '✅ Đã lưu Token 1 chạm (Bấm để chỉnh sửa)';
         setSetupOpen(false);
@@ -449,33 +536,87 @@
       }
     }
 
-    async function ghApi(path, method = 'GET') {
+    async function ghApi(path, method = 'GET', timeoutMs = 15000) {
       const { token } = getCfg();
       if (!token) throw new Error('NO_TOKEN');
-      const sep = path.includes('?') ? '&' : '?';
-      const url = 'https://api.github.com' + path + (method === 'GET' ? `${sep}_t=${Date.now()}` : '');
-      const res = await fetch(url, {
-        method,
-        cache: 'no-store',
-        headers: {
-          Authorization: 'Bearer ' + token,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28'
-        }
-      });
-      const text = await res.text();
-      let data = {};
-      try { data = text ? JSON.parse(text) : {}; } catch (e) {}
-      if (!res.ok) {
-        const msg = data.message || ('HTTP ' + res.status);
-        const err = new Error(msg);
-        err.status = res.status;
+      if (!isValidTokenFormat(token)) {
+        const err = new Error('Token không hợp lệ — hãy xóa và dán lại Classic Token (ghp_...)');
+        err.status = 401;
         throw err;
       }
-      return data;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch('https://api.github.com' + path, {
+          method,
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: {
+            Authorization: 'Bearer ' + token,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        });
+        const text = await res.text();
+        let data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+        if (!res.ok) {
+          const msg = data.message || ('HTTP ' + res.status);
+          const err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Hết thời gian chờ phản hồi từ GitHub — thử lại nhé!');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchCodespaceInfo(csName) {
+      return ghApi('/user/codespaces/' + encodeURIComponent(csName), 'GET');
+    }
+
+    function renderCodespaceStatus(info, csName) {
+      const st = (info && info.state) || 'Unknown';
+      const idle = info && info.idle_timeout_minutes ? ` • Tự ngủ sau ${info.idle_timeout_minutes}p` : '';
+      if (st === 'Available') {
+        setStatus('on', '🟢 Cloud ĐANG BẬT', `Sẵn sàng vào Tool ngay${idle}`);
+      } else if (st === 'Shutdown' || st === 'Stopped') {
+        setStatus('off', '⚫ Cloud ĐANG TẮT (Ngủ)', `Không tốn giờ miễn phí${idle}`);
+      } else if (ACTIVE_BUSY_STATES.includes(st)) {
+        setStatus('busy', '🟡 Cloud ĐANG BẬT...', `Trạng thái: ${st}`);
+      } else if (st === 'ShuttingDown') {
+        setStatus('busy', '🟡 Cloud đang tắt dần...', 'Sẽ ngừng tính giờ sau vài giây');
+      } else if (TERMINAL_ERR_STATES.includes(st)) {
+        setStatus('err', `⚠️ Cloud lỗi (${st})`, csName);
+      } else {
+        setStatus('busy', `Trạng thái: ${st}`, csName);
+      }
+      return st;
+    }
+
+    function renderStatusError(err, csName) {
+      if (err && err.status === 401) {
+        setStatus('err', '⚠️ Token sai hoặc đã hết hạn', 'Kiểm tra lại Classic Token (ghp_...) rồi lưu lại');
+        setSetupOpen(true);
+      } else if (err && err.status === 403) {
+        setStatus('err', '⚠️ Token thiếu quyền codespace', 'Cần Classic Token (ghp_...) có tích quyền codespace');
+        setSetupOpen(true);
+      } else if (err && err.status === 404) {
+        setStatus('err', '⚠️ Không tìm thấy Codespace', `Kiểm tra lại Tên Codespace (${csName}) — có thể đã bị xóa hoặc Token thiếu quyền codespace`);
+        setSetupOpen(true);
+      } else {
+        setStatus('err', '⚠️ Không kiểm tra được', (err && err.message) || 'Lỗi mạng');
+      }
     }
 
     async function checkStatus(silent = false) {
+      const seq = ++statusSeq;
       const { token, csName } = getCfg();
       if (!token) {
         setStatus('off', 'Chưa cài Token 1 chạm', 'Dán GitHub Token 1 lần ở khung bên dưới để bật/tắt tự động');
@@ -483,84 +624,171 @@
       }
       if (!silent) setStatus('busy', 'Đang kiểm tra trạng thái Cloud...', csName);
       try {
-        const info = await ghApi('/user/codespaces/' + encodeURIComponent(csName), 'GET');
-        const st = info.state || 'Unknown';
-        const idle = info.idle_timeout_minutes ? ` • Tự ngủ sau ${info.idle_timeout_minutes}p` : '';
-        if (st === 'Available') {
-          setStatus('on', '🟢 Cloud ĐANG BẬT', `Sẵn sàng vào Tool ngay${idle}`);
-        } else if (st === 'Shutdown' || st === 'Stopped') {
-          setStatus('off', '⚫ Cloud ĐANG TẮT (Ngủ)', `Không tốn giờ miễn phí${idle}`);
-        } else if (st === 'Starting' || st === 'Rebuilding' || st === 'Queued' || st === 'Provisioning') {
-          setStatus('busy', '🟡 Cloud ĐANG BẬT...', `Trạng thái: ${st}`);
-        } else if (st === 'ShuttingDown') {
-          setStatus('busy', '🟡 Cloud đang tắt dần...', 'Sẽ ngừng tính giờ sau vài giây');
-        } else {
-          setStatus('busy', `Trạng thái: ${st}`, csName);
-        }
-        return st;
+        const info = await fetchCodespaceInfo(csName);
+        if (seq !== statusSeq) return null;
+        lastStatusCheckAt = Date.now();
+        return renderCodespaceStatus(info, csName);
       } catch (err) {
-        if (err.status === 401 || err.status === 403 || err.status === 404) {
-          setStatus('err', '⚠️ Token sai hoặc thiếu quyền', 'Cần Classic Token (ghp_...) có tích quyền codespace');
-          setSetupOpen(true);
-        } else {
-          setStatus('err', '⚠️ Không kiểm tra được', err.message || 'Lỗi mạng');
-        }
+        if (seq !== statusSeq) return null;
+        lastStatusCheckAt = Date.now();
+        renderStatusError(err, csName);
         return null;
       }
     }
 
     function openDashboardNow() {
       const { token, dashUrl, syncDash } = getCfg();
+      const normalized = normalizeDashUrl(dashUrl);
+      if (!normalized) {
+        showToast('⚠️ Link Dashboard không hợp lệ (chỉ chấp nhận https://).', 'err');
+        setSetupOpen(true);
+        return false;
+      }
       const target = syncDash && token
-        ? dashUrl.replace(/#.*$/, '') + '#cs_tok=' + encodeURIComponent(token)
-        : dashUrl;
+        ? normalized.replace(/#.*$/, '') + '#cs_tok=' + encodeURIComponent(token)
+        : normalized;
       location.href = target;
+      return true;
+    }
+
+    function startAutoOpenCountdown() {
+      cancelAutoOpen(false);
+      let left = 3;
+      btnCancelAuto.style.display = 'flex';
+      showToast(`🚀 Tự động bật & mở Tool sau ${left}s... (bấm nút Hủy để ở lại)`, 'info');
+      autoOpenTimer = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          showToast(`🚀 Tự động bật & mở Tool sau ${left}s... (bấm nút Hủy để ở lại)`, 'info');
+          return;
+        }
+        cancelAutoOpen(false);
+        const fresh = getCfg();
+        if (fresh.token && fresh.autoOpen && !busy) {
+          handleStartAndOpen();
+        }
+      }, 1000);
     }
 
     async function handleStartAndOpen() {
+      cancelAutoOpen(false);
       if (busy) return;
-      const { token, csName } = getCfg();
+      const { token, csName, dashUrl } = getCfg();
       if (!token) {
         setSetupOpen(true);
         showToast('⚠️ Hãy dán GitHub Token 1 lần ở khung dưới (mất 20 giây) để bật Cloud tự động!', 'err');
         inpToken.focus();
         return;
       }
+      if (!normalizeDashUrl(dashUrl)) {
+        setSetupOpen(true);
+        showToast('⚠️ Link Dashboard không hợp lệ — chỉ chấp nhận địa chỉ https://.', 'err');
+        return;
+      }
 
-      busy = true;
-      btnStart.disabled = true;
-      btnStop.disabled = true;
+      setBusy(true);
       showToast('');
+      ++statusSeq;
 
       try {
         setProgress(12, 'Đang kiểm tra trạng thái Cloud...');
-        const st = await checkStatus(true);
+        let info = await fetchCodespaceInfo(csName);
+        lastStatusCheckAt = Date.now();
+        let st = renderCodespaceStatus(info, csName);
 
         if (st === 'Available') {
           setProgress(100, '🟢 Cloud đang bật sẵn — đang mở Tool ngay!');
-          setTimeout(openDashboardNow, 250);
+          await sleep(250);
+          openDashboardNow();
+          setTimeout(() => { if (!busy) setProgress(null); }, 1500);
           return;
         }
 
-        setStatus('busy', '🟡 Đang đánh thức Cloud...', 'Không cần mở VS Code — chờ 10–25 giây');
-        setProgress(25, 'Đã gửi lệnh BẬT Cloud...');
+        if (TERMINAL_ERR_STATES.includes(st)) {
+          throw new Error(`Codespace đang ở trạng thái ${st} — kiểm tra trên GitHub Codespaces!`);
+        }
 
-        if (st !== 'Starting' && st !== 'Provisioning' && st !== 'Queued') {
-          await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/start', 'POST');
+        if (st === 'ShuttingDown') {
+          const shutStartedAt = Date.now();
+          while (st === 'ShuttingDown' && Date.now() - shutStartedAt < 45000) {
+            const elapsed = Math.round((Date.now() - shutStartedAt) / 1000);
+            setStatus('busy', '🟡 Cloud đang tắt dần...', 'Chờ tắt xong để khởi động lại...');
+            setProgress(16, `Đang chờ Cloud tắt hẳn trước khi bật lại... (${elapsed}s)`);
+            await sleep(2500);
+            info = await fetchCodespaceInfo(csName);
+            lastStatusCheckAt = Date.now();
+            st = (info && info.state) || 'Unknown';
+            if (TERMINAL_ERR_STATES.includes(st)) {
+              renderCodespaceStatus(info, csName);
+              throw new Error(`Codespace đang ở trạng thái ${st} — kiểm tra trên GitHub Codespaces!`);
+            }
+          }
+          if (st === 'ShuttingDown') {
+            throw new Error('Cloud vẫn đang tắt dần quá lâu — chờ thêm chút rồi bấm thử lại nhé!');
+          }
+          if (st === 'Available') {
+            renderCodespaceStatus(info, csName);
+            setProgress(100, '🟢 Cloud đang bật sẵn — đang mở Tool ngay!');
+            await sleep(250);
+            openDashboardNow();
+            setTimeout(() => { if (!busy) setProgress(null); }, 1500);
+            return;
+          }
+        }
+
+        if (!STARTING_STATES.includes(st)) {
+          setProgress(22, 'Đang gửi lệnh BẬT Cloud...');
+          const started = await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/start', 'POST');
+          lastStatusCheckAt = Date.now();
+          st = (started && started.state) || st;
+        }
+
+        let ready = st === 'Available';
+        if (!ready) {
+          setStatus('busy', '🟡 Đang đánh thức Cloud...', 'Không cần mở VS Code — chờ 10–25 giây');
+          setProgress(28, 'Đã gửi lệnh BẬT Cloud — đang chờ khởi động...');
         }
 
         const startedAt = Date.now();
-        let ready = false;
-        while (Date.now() - startedAt < 120000) {
-          await new Promise((r) => setTimeout(r, 2500));
+        let netErrCount = 0;
+        while (!ready && Date.now() - startedAt < 120000) {
+          await sleep(2500);
           const elapsed = Math.round((Date.now() - startedAt) / 1000);
-          const cur = await checkStatus(true);
           const pct = Math.min(86, 30 + elapsed * 2);
-          setProgress(pct, `Đang khởi động máy chủ Cloud... (${elapsed}s)`);
+          try {
+            info = await fetchCodespaceInfo(csName);
+            lastStatusCheckAt = Date.now();
+            netErrCount = 0;
+          } catch (pollErr) {
+            if (pollErr.status === 401 || pollErr.status === 403 || pollErr.status === 404) {
+              throw pollErr;
+            }
+            netErrCount += 1;
+            if (netErrCount >= 3) throw pollErr;
+            setProgress(pct, `Mạng chập chờn — đang thử kiểm tra lại (${netErrCount}/3)...`);
+            continue;
+          }
+
+          const cur = (info && info.state) || 'Unknown';
+          if (TERMINAL_ERR_STATES.includes(cur)) {
+            renderCodespaceStatus(info, csName);
+            throw new Error(`Codespace gặp lỗi trạng thái: ${cur}`);
+          }
           if (cur === 'Available') {
+            renderCodespaceStatus(info, csName);
             ready = true;
             break;
           }
+          if (cur === 'Shutdown' || cur === 'Stopped') {
+            if (Date.now() - startedAt >= 15000) {
+              renderCodespaceStatus(info, csName);
+              throw new Error('Cloud không thể khởi động (đã quay về trạng thái tắt) — thử lại nhé!');
+            }
+            setProgress(pct, `Đang khởi động máy chủ Cloud... (${elapsed}s)`);
+            continue;
+          }
+          renderCodespaceStatus(info, csName);
+          setProgress(pct, `Đang khởi động máy chủ Cloud... (${elapsed}s)`);
         }
 
         if (!ready) {
@@ -570,21 +798,27 @@
         setStatus('on', '🟢 Cloud đã bật — đang khởi động Tool...', 'Chờ 6 giây để cổng 7860 mở xong');
         for (let s = 6; s >= 1; s--) {
           setProgress(88 + (7 - s) * 2, `Đang vào bảng điều khiển sau ${s}s...`);
-          await new Promise((r) => setTimeout(r, 1000));
+          await sleep(1000);
         }
 
         setProgress(100, '🚀 Đang chuyển vào NGL Spark Dashboard...');
         openDashboardNow();
+        setTimeout(() => { if (!busy) setProgress(null); }, 1500);
       } catch (err) {
         setProgress(null);
-        showToast('❌ Không bật được Cloud: ' + (err.message || 'Lỗi mạng'), 'err');
-        busy = false;
-        btnStart.disabled = false;
-        btnStop.disabled = false;
+        if (err && (err.status === 401 || err.status === 403 || err.status === 404)) {
+          renderStatusError(err, csName);
+        } else {
+          setStatus('err', '⚠️ Không bật được Cloud', (err && err.message) || 'Lỗi mạng');
+        }
+        showToast('❌ Không bật được Cloud: ' + ((err && err.message) || 'Lỗi mạng'), 'err');
+      } finally {
+        setBusy(false);
       }
     }
 
     async function handleStopCloud() {
+      cancelAutoOpen(false);
       if (busy) return;
       const { token, csName } = getCfg();
       if (!token) {
@@ -594,68 +828,197 @@
         return;
       }
 
-      busy = true;
-      btnStart.disabled = true;
-      btnStop.disabled = true;
+      setBusy(true);
       showToast('');
+      ++statusSeq;
       setStatus('busy', '🟡 Đang gửi lệnh TẮT Cloud...', 'Sẽ ngừng tính giờ miễn phí ngay');
 
       try {
-        await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/stop', 'POST');
-        setStatus('off', '⚫ ĐÃ TẮT CLOUD THÀNH CÔNG!', 'Đã dừng tính giờ miễn phí (60h/tháng)');
-        showToast('✅ Đã tắt Cloud! Lần sau chỉ cần bấm [🚀 BẬT & MỞ TOOL NGAY].', 'ok');
+        const res = await ghApi('/user/codespaces/' + encodeURIComponent(csName) + '/stop', 'POST');
+        lastStatusCheckAt = Date.now();
+        let lastInfo = res;
+        let st = (res && res.state) || 'ShuttingDown';
+
+        if (st === 'Shutdown' || st === 'Stopped') {
+          setStatus('off', '⚫ ĐÃ TẮT CLOUD THÀNH CÔNG!', 'Đã dừng tính giờ miễn phí (60h/tháng)');
+          showToast('✅ Đã tắt Cloud! Lần sau chỉ cần bấm [🚀 BẬT & MỞ TOOL NGAY].', 'ok');
+          return;
+        }
+
+        setStatus('busy', '🟡 Cloud đang tắt dần...', 'Đang xác nhận ngừng tính giờ...');
+        const stopStartedAt = Date.now();
+        let confirmedOff = false;
+        while (Date.now() - stopStartedAt < 24000) {
+          await sleep(2000);
+          try {
+            const info = await fetchCodespaceInfo(csName);
+            lastStatusCheckAt = Date.now();
+            lastInfo = info;
+            st = (info && info.state) || 'Unknown';
+            if (st === 'Shutdown' || st === 'Stopped') {
+              confirmedOff = true;
+              break;
+            }
+          } catch (pollErr) {
+            break;
+          }
+        }
+
+        if (confirmedOff) {
+          setStatus('off', '⚫ ĐÃ TẮT CLOUD THÀNH CÔNG!', 'Đã dừng tính giờ miễn phí (60h/tháng)');
+          showToast('✅ Đã tắt Cloud! Lần sau chỉ cần bấm [🚀 BẬT & MỞ TOOL NGAY].', 'ok');
+        } else {
+          renderCodespaceStatus(lastInfo, csName);
+          showToast('ℹ️ Đã gửi lệnh tắt — Cloud đang tắt dần ở nền.', 'info');
+        }
       } catch (err) {
-        showToast('❌ Không tắt được: ' + (err.message || 'Lỗi mạng'), 'err');
-        await checkStatus(true);
+        showToast('❌ Không tắt được: ' + ((err && err.message) || 'Lỗi mạng'), 'err');
+        if (err && (err.status === 401 || err.status === 403 || err.status === 404)) {
+          renderStatusError(err, csName);
+        } else {
+          try {
+            const info = await fetchCodespaceInfo(csName);
+            lastStatusCheckAt = Date.now();
+            renderCodespaceStatus(info, csName);
+          } catch (refreshErr) {
+            renderStatusError(refreshErr, csName);
+          }
+        }
       } finally {
-        busy = false;
-        btnStart.disabled = false;
-        btnStop.disabled = false;
+        setBusy(false);
       }
     }
 
+    inpCsName.addEventListener('input', () => {
+      const curUrl = inpDashUrl.value.trim();
+      const nextCs = inpCsName.value.trim() || DEFAULT_CS;
+      if (!curUrl || curUrl === defaultUrlForCs(lastSyncedCsName)) {
+        inpDashUrl.value = defaultUrlForCs(nextCs);
+      }
+      lastSyncedCsName = nextCs;
+    });
+
     document.getElementById('btn-toggle-setup').addEventListener('click', () => {
+      cancelAutoOpen(false);
       setSetupOpen(setupBody.style.display === 'none');
     });
 
-    document.getElementById('btn-save-cfg').addEventListener('click', async () => {
+    btnCancelAuto.addEventListener('click', () => {
+      cancelAutoOpen(true);
+    });
+
+    btnSaveCfg.addEventListener('click', async () => {
+      if (busy) return;
+      cancelAutoOpen(false);
+      const prevCfg = getCfg();
       const rawTok = inpToken.value.trim();
-      if (rawTok && !rawTok.startsWith('••••')) {
+      if (rawTok) {
         if (rawTok.startsWith('github_pat_')) {
           showToast('⚠️ Bạn đang dán Fine-Grained Token (github_pat_...) — GitHub chặn lệnh Bật/Tắt! Hãy dùng Classic Token (ghp_...) ở nút xanh phía trên.', 'err');
           return;
         }
-        localStorage.setItem(LS_TOKEN, rawTok);
+        if (!isValidTokenFormat(rawTok)) {
+          showToast('⚠️ Token không hợp lệ (chứa khoảng trắng hoặc ký tự đặc biệt). Hãy copy lại Classic Token (ghp_...).', 'err');
+          return;
+        }
       }
+
       const cs = inpCsName.value.trim() || DEFAULT_CS;
-      const url = inpDashUrl.value.trim() || DEFAULT_URL;
-      localStorage.setItem(LS_CS, cs);
-      localStorage.setItem(LS_URL, url);
-      localStorage.setItem(LS_SYNC, chkSyncDash.checked ? '1' : '0');
-      localStorage.setItem(LS_AUTO, chkAutoOpen.checked ? '1' : '0');
+      let rawUrl = inpDashUrl.value.trim();
+      if (!rawUrl || (cs !== prevCfg.csName && rawUrl === defaultUrlForCs(prevCfg.csName))) {
+        rawUrl = defaultUrlForCs(cs);
+      }
+      const url = normalizeDashUrl(rawUrl);
+      if (!url) {
+        showToast('⚠️ Link Dashboard không hợp lệ — chỉ chấp nhận địa chỉ https://.', 'err');
+        return;
+      }
+
+      let ok = true;
+      if (rawTok) ok = storageSet(LS_TOKEN, rawTok) && ok;
+      ok = storageSet(LS_CS, cs) && ok;
+      ok = storageSet(LS_URL, url) && ok;
+      ok = storageSet(LS_SYNC, chkSyncDash.checked ? '1' : '0') && ok;
+      ok = storageSet(LS_AUTO, chkAutoOpen.checked ? '1' : '0') && ok;
+      if (!ok) {
+        showToast('⚠️ Không lưu được cài đặt (trình duyệt đang chặn localStorage).', 'err');
+        return;
+      }
+
       syncFormFromCfg();
-      showToast('✅ Đã lưu cài đặt trên máy này!', 'ok');
-      await checkStatus();
+      if (!getCfg().token) {
+        showToast('ℹ️ Đã lưu cài đặt (chưa có Token).', 'info');
+        await checkStatus();
+        return;
+      }
+
+      setBusy(true);
+      let st = null;
+      try {
+        st = await checkStatus();
+      } finally {
+        setBusy(false);
+      }
+      if (st) {
+        showToast('✅ Đã lưu cài đặt và kết nối GitHub thành công!', 'ok');
+      } else {
+        showToast('⚠️ Đã lưu cài đặt, nhưng chưa kết nối được GitHub — kiểm tra lại Token/Tên Codespace.', 'err');
+      }
     });
 
-    document.getElementById('btn-clear-tok').addEventListener('click', () => {
-      localStorage.removeItem(LS_TOKEN);
+    btnClearTok.addEventListener('click', () => {
+      if (busy) return;
+      cancelAutoOpen(false);
+      ++statusSeq;
+      if (!storageRemove(LS_TOKEN)) {
+        showToast('⚠️ Không xóa được Token (trình duyệt đang chặn localStorage).', 'err');
+        return;
+      }
       syncFormFromCfg();
       showToast('🗑️ Đã xóa Token khỏi trình duyệt này.', 'info');
       checkStatus();
     });
 
+    lnkDirect.addEventListener('click', (e) => {
+      e.preventDefault();
+      cancelAutoOpen(false);
+      openDashboardNow();
+    });
+
     btnStart.addEventListener('click', handleStartAndOpen);
     btnStop.addEventListener('click', handleStopCloud);
-    btnRefresh.addEventListener('click', () => { showToast(''); checkStatus(); });
+    btnRefresh.addEventListener('click', () => {
+      if (busy) return;
+      cancelAutoOpen(false);
+      showToast('');
+      checkStatus();
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        cancelAutoOpen(false);
+        setBusy(false);
+        setProgress(null);
+        if (getCfg().token) checkStatus(true);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !busy) {
+        setProgress(null);
+        if (getCfg().token && Date.now() - lastStatusCheckAt > 2000) {
+          checkStatus(true);
+        }
+      }
+    });
 
     syncFormFromCfg();
     (async () => {
-      const cfg = getCfg();
       const stay = new URLSearchParams(location.search).get('stay') === '1';
-      await checkStatus();
-      if (cfg.token && cfg.autoOpen && !stay) {
-        handleStartAndOpen();
+      const st = await checkStatus();
+      const cfg = getCfg();
+      if (cfg.token && cfg.autoOpen && !stay && !busy && st && !TERMINAL_ERR_STATES.includes(st)) {
+        startAutoOpenCountdown();
       }
     })();
   </script>
